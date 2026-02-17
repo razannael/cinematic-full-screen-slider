@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Working Fancy Slider</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: Arial, sans-serif; background: #0b1020; color: #fff; }
+
+    .slider {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 700ms ease, transform 1200ms ease;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(0,0,0,.65), rgba(0,0,0,.25), rgba(0,0,0,.7));
+    }
+
+    .content {
+      position: absolute;
+      left: 6vw;
+      bottom: 14vh;
+      z-index: 3;
+      max-width: 800px;
+    }
+
+    .kicker {
+      color: #7dd3fc;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: 14px;
+      margin-bottom: 10px;
+      opacity: .9;
+      transform: translateY(20px);
+      transition: transform 600ms ease 150ms, opacity 600ms ease 150ms;
+    }
+
+    .title {
+      font-size: clamp(2rem, 6vw, 5rem);
+      line-height: .95;
+      margin-bottom: 14px;
+      transform: translateY(30px);
+      opacity: 0;
+      transition: transform 700ms ease 220ms, opacity 700ms ease 220ms;
+    }
+
+    .desc {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: #dbe4f2;
+      max-width: 55ch;
+      transform: translateY(30px);
+      opacity: 0;
+      transition: transform 700ms ease 300ms, opacity 700ms ease 300ms;
+    }
+
+    .slide.active .kicker,
+    .slide.active .title,
+    .slide.active .desc {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .progress-wrap {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,.2);
+      z-index: 10;
+    }
+
+    .progress {
+      width: 20%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #22d3ee);
+      transition: width 400ms ease;
+    }
+
+    .controls {
+      position: fixed;
+      z-index: 10;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 999px;
+      padding: 8px 12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .btn {
+      border: none;
+      background: rgba(255,255,255,.15);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn:hover { background: rgba(255,255,255,.25); }
+
+    .dots { display: flex; gap: 8px; margin: 0 8px; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(255,255,255,.4);
+      border: 1px solid rgba(255,255,255,.8);
+      cursor: pointer;
+    }
+    .dot.active { background: #fff; transform: scale(1.2); }
+
+    .hint {
+      position: fixed;
+      right: 14px;
+      top: 14px;
+      z-index: 10;
+      font-size: 12px;
+      color: #dbe4f2;
+      background: rgba(0,0,0,.35);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+  <div class="slider" id="slider">
+    <section class="slide active">
+      <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1900&q=80" alt="">
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="kicker">Cinematic UI</div>
+        <h1 class="title">Motion that tells a story</h1>
+        <p class="desc">This one is fully working in a single HTML file.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1900&q=80" alt="">
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="kicker">Gallery Feel</div>
+        <h1 class="title">Real full-screen images</h1>
+        <p class="desc">Smooth fade + zoom transitions with text reveal.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1900&q=80" alt="">
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="kicker">Portfolio Ready</div>
+        <h1 class="title">Looks good for LinkedIn</h1>
+        <p class="desc">Use arrows, dots, keyboard, or wheel.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1900&q=80" alt="">
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="kicker">Next Step</div>
+        <h1 class="title">We can make it even crazier</h1>
+        <p class="desc">After this works, I’ll add drag/swipe and 3D effects.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="prev">← Prev</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="next">Next →</button>
+  </div>
+
+  <div class="hint">Wheel / Arrow keys / Buttons</div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progress = document.getElementById('progress');
+    const dotsWrap = document.getElementById('dots');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+
+    let current = 0;
+    let lock = false;
+
+    function buildDots() {
+      slides.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(d);
+      });
+    }
+
+    function updateUI() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      const dots = Array.from(document.querySelectorAll('.dot'));
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      const percent = ((current + 1) / slides.length) * 100;
+      progress.style.width = percent + '%';
+    }
+
+    function goTo(i) {
+      if (lock || i === current || i < 0 || i >= slides.length) return;
+      lock = true;
+      current = i;
+      updateUI();
+      setTimeout(() => lock = false, 750);
+    }
+
+    function next() { goTo((current + 1) % slides.length); }
+    function prev() { goTo((current - 1 + slides.length) % slides.length); }
+
+    nextBtn.addEventListener('click', next);
+    prevBtn.addEventListener('click', prev);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prev();
+    });
+
+    let wheelTimeout = null;
+    window.addEventListener('wheel', (e) => {
+      if (wheelTimeout) return;
+      wheelTimeout = setTimeout(() => wheelTimeout = null, 450);
+      if (Math.abs(e.deltaY) < 10) return;
+      e.deltaY > 0 ? next() : prev();
+    }, { passive: true });
+
+    // autoplay for fancy demo (optional)
+    // setInterval(next, 4500);
+
+    buildDots();
+    updateUI();
+  </script>
+</body>
+</html>
